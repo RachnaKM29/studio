@@ -1,0 +1,23 @@
+
+{
+  "placeholderImages": [
+    {
+      "id": "user-profile",
+      "description": "Profile picture for refugee identity",
+      "imageUrl": "https://picsum.photos/seed/sovereign-user/400/400",
+      "imageHint": "refugee portrait"
+    },
+    {
+      "id": "ngo-unhcr",
+      "description": "UNHCR Logo Placeholder",
+      "imageUrl": "https://picsum.photos/seed/unhcr/100/100",
+      "imageHint": "organization logo"
+    },
+    {
+      "id": "ngo-redcross",
+      "description": "Red Cross Logo Placeholder",
+      "imageUrl": "https://picsum.photos/seed/redcross/100/100",
+      "imageHint": "medical logo"
+    }
+  ]
+}

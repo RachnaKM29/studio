@@ -13,7 +13,8 @@ import {
   Globe, 
   LogOut,
   Menu,
-  X
+  X,
+  Users
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
@@ -33,6 +34,7 @@ const navigation = [
   { name: 'Credentials', href: '/credentials', icon: ShieldCheck },
   { name: 'Share', href: '/share', icon: QrCode },
   { name: 'Trust', href: '/trust', icon: TrendingUp },
+  { name: 'Guardians', href: '/guardians', icon: Users },
   { name: 'Emergency', href: '/emergency', icon: AlertTriangle },
 ];
 

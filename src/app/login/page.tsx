@@ -3,7 +3,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { ShieldCheck, Mail, Lock, UserCircle, Loader2 } from 'lucide-react';
+import { ShieldCheck, Mail, Lock, UserCircle, Loader2, LifeBuoy } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
@@ -11,6 +11,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Label } from '@/components/ui/label';
 import { useAuth, useUser } from '@/firebase';
 import { initiateAnonymousSignIn, initiateEmailSignIn, initiateEmailSignUp } from '@/firebase/non-blocking-login';
+import Link from 'next/link';
 
 export default function LoginPage() {
   const { user, isUserLoading } = useUser();
@@ -159,15 +160,27 @@ export default function LoginPage() {
               <div className="flex-1 h-px bg-border/50" />
             </div>
             
-            <Button 
-              variant="outline" 
-              className="w-full h-12 rounded-xl gap-2 border-border/50 hover:bg-secondary/30"
-              onClick={handleGuestSignIn}
-              disabled={isSubmitting}
-            >
-              <UserCircle className="w-5 h-5" />
-              Continue as Guest
-            </Button>
+            <div className="grid grid-cols-1 gap-3">
+              <Button 
+                variant="outline" 
+                className="w-full h-12 rounded-xl gap-2 border-border/50 hover:bg-secondary/30"
+                onClick={handleGuestSignIn}
+                disabled={isSubmitting}
+              >
+                <UserCircle className="w-5 h-5" />
+                Continue as Guest
+              </Button>
+
+              <Link href="/recovery-flow">
+                <Button 
+                  variant="ghost" 
+                  className="w-full h-12 rounded-xl gap-2 text-accent hover:bg-accent/10"
+                >
+                  <LifeBuoy className="w-5 h-5" />
+                  Lost Phone? Recover ID
+                </Button>
+              </Link>
+            </div>
           </div>
 
           <CardFooter className="flex flex-col gap-2 pt-0">

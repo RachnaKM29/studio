@@ -2,7 +2,7 @@
 "use client";
 
 import React, { useState, useEffect } from 'react';
-import Link from 'next/link';
+import Link from 'next/navigation';
 import { usePathname, useRouter } from 'next/navigation';
 import { 
   Wallet, 
@@ -16,7 +16,9 @@ import {
   X,
   Users,
   ReceiptText,
-  Briefcase
+  Briefcase,
+  UserCircle,
+  User
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
@@ -24,6 +26,7 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useAuth, useUser } from '@/firebase';
@@ -37,7 +40,7 @@ const navigation = [
   { name: 'Ledger', href: '/expenses', icon: ReceiptText },
   { name: 'Work', href: '/opportunities', icon: Briefcase },
   { name: 'Trust', href: '/trust', icon: TrendingUp },
-  { name: 'Guardians', href: '/guardians', icon: Users },
+  { name: 'Profile', href: '/profile', icon: UserCircle },
 ];
 
 export function AppShell({ children }: { children: React.ReactNode }) {
@@ -79,12 +82,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         {/* Header */}
         <header className="sticky top-0 z-40 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
           <div className="container flex h-16 items-center justify-between px-4 sm:px-6">
-            <div className="flex items-center gap-2">
+            <Link href="/" className="flex items-center gap-2">
               <div className="bg-primary p-1.5 rounded-lg">
                 <ShieldCheck className="w-6 h-6 text-primary-foreground" />
               </div>
               <span className="text-xl font-headline font-bold tracking-tight text-foreground">SovereignID</span>
-            </div>
+            </Link>
 
             <nav className="hidden md:flex items-center space-x-4">
               {navigation.map((item) => (
@@ -124,9 +127,25 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 </DropdownMenuContent>
               </DropdownMenu>
               
-              <Button variant="ghost" size="icon" onClick={handleSignOut} title="Sign Out">
-                <LogOut className="w-4 h-4 text-muted-foreground" />
-              </Button>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="ghost" size="icon" className="rounded-full">
+                    <UserCircle className="w-6 h-6 text-muted-foreground" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-48 rounded-xl">
+                  <DropdownMenuItem className="cursor-pointer" onClick={() => router.push('/profile')}>
+                    <User className="w-4 h-4 mr-2" /> Profile
+                  </DropdownMenuItem>
+                  <DropdownMenuItem className="cursor-pointer" onClick={() => router.push('/guardians')}>
+                    <Users className="w-4 h-4 mr-2" /> Guardians
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem className="text-destructive focus:text-destructive cursor-pointer" onClick={handleSignOut}>
+                    <LogOut className="w-4 h-4 mr-2" /> Sign Out
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
 
               <Button
                 variant="ghost"
@@ -179,7 +198,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
         {/* Bottom Nav (Mobile Only) */}
         <nav className="md:hidden sticky bottom-0 z-40 w-full border-t bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 flex items-center justify-around h-16 px-2">
-          {navigation.map((item) => (
+          {navigation.slice(0, 5).map((item) => (
             <Link
               key={item.name}
               href={item.href}
@@ -192,6 +211,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <span className="text-[9px] font-medium">{item.name}</span>
             </Link>
           ))}
+          <Link
+              href="/profile"
+              className={cn(
+                "flex flex-col items-center justify-center gap-1 min-w-[60px] transition-colors",
+                pathname === "/profile" ? "text-accent" : "text-muted-foreground"
+              )}
+            >
+              <UserCircle className="w-5 h-5" />
+              <span className="text-[9px] font-medium">Profile</span>
+            </Link>
         </nav>
       </div>
     </div>

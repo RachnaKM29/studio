@@ -1,0 +1,695 @@
+{
+  "entities": {
+    "Identity": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Identity",
+      "type": "object",
+      "description": "Represents the core self-sovereign digital identity of an individual, serving as the central entity for all related information.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Identity entity."
+        },
+        "externalAuthId": {
+          "type": "string",
+          "description": "Reference to an external authentication system's user ID. (Relationship: ExternalAuth 1:1 Identity)"
+        },
+        "did": {
+          "type": "string",
+          "description": "The Decentralized Identifier (DID) associated with this identity, ensuring user ownership and control."
+        },
+        "publicKey": {
+          "type": "string",
+          "description": "The public key associated with the DID, used for cryptographic operations like signing and verification."
+        },
+        "familyName": {
+          "type": "string",
+          "description": "The person's family name or last name."
+        },
+        "givenName": {
+          "type": "string",
+          "description": "The person's given name or first name."
+        },
+        "middleName": {
+          "type": "string",
+          "description": "The person's middle name(s)."
+        },
+        "dateOfBirth": {
+          "type": "string",
+          "description": "The person's date of birth.",
+          "format": "date"
+        },
+        "placeOfBirth": {
+          "type": "string",
+          "description": "The city and country where the person was born."
+        },
+        "nationality": {
+          "type": "string",
+          "description": "The person's nationality or citizenship."
+        },
+        "gender": {
+          "type": "string",
+          "description": "The person's gender."
+        },
+        "photoUrl": {
+          "type": "string",
+          "description": "URL to the person's profile photograph.",
+          "format": "uri"
+        },
+        "preferredLanguage": {
+          "type": "string",
+          "description": "The user's preferred language for the application UI (e.g., 'en', 'ar', 'fa')."
+        },
+        "lowLiteracyModeEnabled": {
+          "type": "boolean",
+          "description": "Flag indicating if the low-literacy (icon-heavy) UI mode is enabled for this identity."
+        },
+        "conflictZoneModeEnabled": {
+          "type": "boolean",
+          "description": "Flag indicating if conflict zone mode, which strips metadata from shared data, is enabled."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when this identity was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp when this identity was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "did",
+        "publicKey",
+        "familyName",
+        "givenName",
+        "dateOfBirth",
+        "nationality",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Profile": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Profile",
+      "type": "object",
+      "description": "Represents a specific role or context (e.g., refugee, asylum seeker) associated with an identity.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Profile entity."
+        },
+        "identityId": {
+          "type": "string",
+          "description": "Reference to the Identity this profile belongs to. (Relationship: Identity 1:N Profile)"
+        },
+        "profileType": {
+          "type": "string",
+          "description": "The type of profile, e.g., 'refugee', 'asylum seeker', 'stateless person', 'migrant'."
+        },
+        "description": {
+          "type": "string",
+          "description": "A brief description of this profile's context or purpose."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when this profile was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp when this profile was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "identityId",
+        "profileType",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "TrustedContact": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "TrustedContact",
+      "type": "object",
+      "description": "Details of a trusted individual designated for identity recovery or emergency contacts.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the TrustedContact entity."
+        },
+        "identityId": {
+          "type": "string",
+          "description": "Reference to the Identity this contact is associated with. (Relationship: Identity 1:N TrustedContact)"
+        },
+        "name": {
+          "type": "string",
+          "description": "The full name of the trusted contact."
+        },
+        "relationship": {
+          "type": "string",
+          "description": "The relationship of the contact to the identity holder (e.g., 'parent', 'sibling', 'friend', 'NGO worker')."
+        },
+        "contactMethod": {
+          "type": "string",
+          "description": "A secure contact method for the trusted contact, such as an email address or secure messaging handle. No phone numbers are used for recovery."
+        },
+        "isRecoveryContact": {
+          "type": "boolean",
+          "description": "Indicates if this contact is designated for identity recovery."
+        },
+        "isEmergencyContact": {
+          "type": "boolean",
+          "description": "Indicates if this contact is designated for emergency alerts."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when this trusted contact was added.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp when this trusted contact was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "identityId",
+        "name",
+        "relationship",
+        "contactMethod",
+        "isRecoveryContact",
+        "isEmergencyContact",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Credential": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Credential",
+      "type": "object",
+      "description": "Represents a verifiable credential issued by an NGO or other trusted entity.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Credential entity."
+        },
+        "identityId": {
+          "type": "string",
+          "description": "Reference to the Identity this credential belongs to. (Relationship: Identity 1:N Credential)"
+        },
+        "issuerName": {
+          "type": "string",
+          "description": "The name of the organization or entity that issued the credential (e.g., 'UNHCR', 'Red Cross')."
+        },
+        "credentialType": {
+          "type": "string",
+          "description": "The type of the credential (e.g., 'Refugee Status', 'Education Certificate', 'Medical Record')."
+        },
+        "issueDate": {
+          "type": "string",
+          "description": "The date when the credential was issued.",
+          "format": "date"
+        },
+        "expiryDate": {
+          "type": "string",
+          "description": "The date when the credential expires.",
+          "format": "date"
+        },
+        "credentialData": {
+          "type": "string",
+          "description": "The actual verifiable credential payload, potentially as a JSON string or linked reference."
+        },
+        "blockchainHash": {
+          "type": "string",
+          "description": "A cryptographic hash of the credential data stored on a blockchain for tamper-proof verification."
+        },
+        "isVerified": {
+          "type": "boolean",
+          "description": "Indicates if the credential has been successfully verified."
+        },
+        "renewalAlertEnabled": {
+          "type": "boolean",
+          "description": "Flag to enable or disable renewal alerts for this credential."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when this credential was stored.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp when this credential was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "identityId",
+        "issuerName",
+        "credentialType",
+        "issueDate",
+        "credentialData",
+        "blockchainHash",
+        "isVerified",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Document": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Document",
+      "type": "object",
+      "description": "Represents a physical document uploaded and linked to a digital ID or credential.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Document entity."
+        },
+        "identityId": {
+          "type": "string",
+          "description": "Reference to the Identity this document belongs to. (Relationship: Identity 1:N Document)"
+        },
+        "credentialId": {
+          "type": "string",
+          "description": "Optional reference to a Credential this document supports. (Relationship: Credential 1:N Document)"
+        },
+        "documentType": {
+          "type": "string",
+          "description": "The type of the document (e.g., 'Birth Certificate Scan', 'Passport Photo', 'Proof of Residence')."
+        },
+        "fileUrl": {
+          "type": "string",
+          "description": "URL to the stored image or file of the physical document.",
+          "format": "uri"
+        },
+        "uploadDate": {
+          "type": "string",
+          "description": "The date when the document was uploaded.",
+          "format": "date-time"
+        },
+        "description": {
+          "type": "string",
+          "description": "A brief description or notes about the document."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when this document record was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp when this document record was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "identityId",
+        "documentType",
+        "fileUrl",
+        "uploadDate",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "TrustScore": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "TrustScore",
+      "type": "object",
+      "description": "Stores the dynamic trust score for an identity and its contributing factors.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the TrustScore entity."
+        },
+        "identityId": {
+          "type": "string",
+          "description": "Reference to the Identity this trust score belongs to. (Relationship: Identity 1:1 TrustScore)"
+        },
+        "currentScore": {
+          "type": "number",
+          "description": "The current calculated trust score for the identity."
+        },
+        "lastCalculatedDate": {
+          "type": "string",
+          "description": "Timestamp when the trust score was last calculated.",
+          "format": "date-time"
+        },
+        "scoreComponents": {
+          "type": "array",
+          "description": "An array detailing the breakdown of factors contributing to the trust score. Each item is a JSON object with 'type' and 'value'.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when this trust score record was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp when this trust score record was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "identityId",
+        "currentScore",
+        "lastCalculatedDate",
+        "scoreComponents",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "MedicalInfo": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "MedicalInfo",
+      "type": "object",
+      "description": "Contains critical medical information for emergency situations.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the MedicalInfo entity."
+        },
+        "identityId": {
+          "type": "string",
+          "description": "Reference to the Identity this medical information belongs to. (Relationship: Identity 1:1 MedicalInfo)"
+        },
+        "bloodGroup": {
+          "type": "string",
+          "description": "The person's blood group (e.g., 'A+', 'O-')."
+        },
+        "allergies": {
+          "type": "array",
+          "description": "A list of known allergies.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "medicalConditions": {
+          "type": "array",
+          "description": "A list of known medical conditions.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "emergencyNotes": {
+          "type": "string",
+          "description": "Any additional critical notes for emergency responders."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when this medical information was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp when this medical information was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "identityId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "FamilyRelationship": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "FamilyRelationship",
+      "type": "object",
+      "description": "Defines a familial or guardian relationship between two identities.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the FamilyRelationship entity."
+        },
+        "primaryIdentityId": {
+          "type": "string",
+          "description": "Reference to the primary Identity in the relationship (e.g., parent/guardian). (Relationship: Identity N:N Identity)"
+        },
+        "relatedIdentityId": {
+          "type": "string",
+          "description": "Reference to the related Identity (e.g., child/ward). (Relationship: Identity N:N Identity)"
+        },
+        "relationshipType": {
+          "type": "string",
+          "description": "The type of relationship (e.g., 'parent-child', 'guardian-ward', 'spouse', 'sibling')."
+        },
+        "verifiedBy": {
+          "type": "string",
+          "description": "Indicates who verified this relationship (e.g., 'self-attested', 'NGO verified', 'document verified')."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when this family relationship was recorded.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp when this family relationship was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "primaryIdentityId",
+        "relatedIdentityId",
+        "relationshipType",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AccessLog": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "AccessLog",
+      "type": "object",
+      "description": "Records audit information about who accessed or performed actions on an identity's data.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the AccessLog entity."
+        },
+        "identityId": {
+          "type": "string",
+          "description": "Reference to the Identity whose data was accessed. (Relationship: Identity 1:N AccessLog)"
+        },
+        "accessedById": {
+          "type": "string",
+          "description": "Reference to the Identity of the accessor, or a string identifier for an external verifier/system. (Relationship: Identity 1:N AccessLog)"
+        },
+        "accessType": {
+          "type": "string",
+          "description": "The type of access or action performed (e.g., 'view', 'share', 'verify', 'update')."
+        },
+        "accessedAt": {
+          "type": "string",
+          "description": "Timestamp when the access or action occurred.",
+          "format": "date-time"
+        },
+        "accessedAttributes": {
+          "type": "array",
+          "description": "An array of strings listing the specific attributes or data types accessed (e.g., ['name', 'dateOfBirth', 'credentialType:RefugeeStatus']).",
+          "items": {
+            "type": "string"
+          }
+        },
+        "verifierAppId": {
+          "type": "string",
+          "description": "Optional identifier for the verifier application that accessed the data."
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp when this access log entry was created.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "identityId",
+        "accessedById",
+        "accessType",
+        "accessedAt",
+        "createdAt"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/identities/{identityId}",
+        "definition": {
+          "entityName": "Identity",
+          "schema": {
+            "$ref": "#/backend/entities/Identity"
+          },
+          "description": "Represents the core self-sovereign digital identity of a user. The document ID `{identityId}` MUST be the Firebase Authentication `request.auth.uid` for the owning user. This document serves as the root for all user-owned data. Includes an `externalAuthId` field which typically mirrors the `identityId` for primary authentication."
+        }
+      },
+      {
+        "path": "/identities/{identityId}/profiles/{profileId}",
+        "definition": {
+          "entityName": "Profile",
+          "schema": {
+            "$ref": "#/backend/entities/Profile"
+          },
+          "description": "Stores various roles or contexts associated with an Identity (e.g., 'refugee', 'asylum seeker'). Access is restricted to the owner of the parent identity.",
+          "params": [
+            {
+              "name": "identityId",
+              "description": "The unique ID of the Identity that owns this profile. Must match `request.auth.uid`."
+            },
+            {
+              "name": "profileId",
+              "description": "The unique ID of the Profile document."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/identities/{identityId}/trustedContacts/{contactId}",
+        "definition": {
+          "entityName": "TrustedContact",
+          "schema": {
+            "$ref": "#/backend/entities/TrustedContact"
+          },
+          "description": "Contains details of individuals designated for identity recovery or emergency contacts. Access is restricted to the owner of the parent identity.",
+          "params": [
+            {
+              "name": "identityId",
+              "description": "The unique ID of the Identity that owns this trusted contact list. Must match `request.auth.uid`."
+            },
+            {
+              "name": "contactId",
+              "description": "The unique ID of the Trusted Contact document."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/identities/{identityId}/credentials/{credentialId}",
+        "definition": {
+          "entityName": "Credential",
+          "schema": {
+            "$ref": "#/backend/entities/Credential"
+          },
+          "description": "Stores verifiable credentials issued by NGOs or other trusted entities. Includes a `blockchainHash` for tamper-proof verification. Access is restricted to the owner of the parent identity.",
+          "params": [
+            {
+              "name": "identityId",
+              "description": "The unique ID of the Identity that owns this credential. Must match `request.auth.uid`."
+            },
+            {
+              "name": "credentialId",
+              "description": "The unique ID of the Credential document."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/identities/{identityId}/documents/{documentId}",
+        "definition": {
+          "entityName": "Document",
+          "schema": {
+            "$ref": "#/backend/entities/Document"
+          },
+          "description": "Represents uploaded physical documents, optionally linked to a digital credential. Access is restricted to the owner of the parent identity.",
+          "params": [
+            {
+              "name": "identityId",
+              "description": "The unique ID of the Identity that owns this document. Must match `request.auth.uid`."
+            },
+            {
+              "name": "documentId",
+              "description": "The unique ID of the Document document."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/identities/{identityId}/trustScore",
+        "definition": {
+          "entityName": "TrustScore",
+          "schema": {
+            "$ref": "#/backend/entities/TrustScore"
+          },
+          "description": "Stores the dynamic trust score for an identity and its contributing factors. This is a singleton document for each identity. Access is restricted to the owner of the parent identity.",
+          "params": [
+            {
+              "name": "identityId",
+              "description": "The unique ID of the Identity that owns this trust score. Must match `request.auth.uid`."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/identities/{identityId}/medicalInfo",
+        "definition": {
+          "entityName": "MedicalInfo",
+          "schema": {
+            "$ref": "#/backend/entities/MedicalInfo"
+          },
+          "description": "Contains critical medical information for emergency situations. This is a singleton document for each identity. Access is restricted to the owner of the parent identity.",
+          "params": [
+            {
+              "name": "identityId",
+              "description": "The unique ID of the Identity that owns this medical information. Must match `request.auth.uid`."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/identities/{identityId}/accessLogs/{logId}",
+        "definition": {
+          "entityName": "AccessLog",
+          "schema": {
+            "$ref": "#/backend/entities/AccessLog"
+          },
+          "description": "Records audit information about who accessed or performed actions on an identity's data. Access is restricted to the owner of the parent identity.",
+          "params": [
+            {
+              "name": "identityId",
+              "description": "The unique ID of the Identity whose data was accessed. Must match `request.auth.uid` for read access."
+            },
+            {
+              "name": "logId",
+              "description": "The unique ID of the Access Log entry."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/familyRelationships/{relationshipId}",
+        "definition": {
+          "entityName": "FamilyRelationship",
+          "schema": {
+            "$ref": "#/backend/entities/FamilyRelationship"
+          },
+          "description": "Defines a familial or guardian relationship between two identities. This is a top-level collection. Each document includes denormalized `primaryIdentityId` and `relatedIdentityId` fields to enable Authorization Independence; both parties in the relationship can read/manage the document without `get()` calls in security rules.",
+          "params": [
+            {
+              "name": "relationshipId",
+              "description": "The unique ID of the Family Relationship document."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore structure is designed following the core principles of Authorization Independence, Structural Segregation, and Access Modeling to ensure security, scalability, and debuggability. All user-specific data is organized under a top-level `/identities/{identityId}` collection, where `identityId` directly corresponds to the Firebase Authentication `request.auth.uid`. This enforces path-based ownership, making security rules straightforward and highly performant as they can directly compare `request.auth.uid` with the `{identityId}` wildcard without requiring any `get()` operations.\n\n**Authorization Independence:** This is achieved by embedding the owner's `identityId` directly into the path for all user-owned subcollections (e.g., `/identities/{identityId}/profiles/{profileId}`, `/identities/{identityId}/credentials/{credentialId}`). For the `FamilyRelationship` entity, which represents an N:N relationship between two identities, it is stored in a top-level collection `/familyRelationships/{relationshipId}`. Crucially, each `familyRelationships` document will denormalize both `primaryIdentityId` and `relatedIdentityId` fields directly within it. This allows security rules to check `request.auth.uid == resource.data.primaryIdentityId || request.auth.uid == resource.data.relatedIdentityId` without performing `get()` operations, thus maintaining authorization independence.\n\n**Querying for Authorization Posture (QAPs):** The structural segregation significantly simplifies `list` operations. For any collection nested under `/identities/{identityId}/`, a user's `list` query will inherently be scoped to their own `identityId` (e.g., `db.collection('identities').doc(request.auth.uid).collection('credentials').get()`). This makes the `list` operation secure and efficient, as rules can simply enforce `allow list: if request.auth.uid == identityId;`. For the `/familyRelationships` collection, a user can `list` all relationships they are part of by querying for documents where `primaryIdentityId` or `relatedIdentityId` matches their `request.auth.uid`. The denormalized `primaryIdentityId` and `relatedIdentityId` fields within each document enable these efficient and secure `list` queries, as Firestore rules can enforce that the query's filter (`where`) fields must match the fields used in the `read` rule (`allow read: if resource.data.primaryIdentityId == request.auth.uid || resource.data.relatedIdentityId == request.auth.uid;`).\n\n**Structural Segregation & Access Modeling:** All documents within a given collection or subcollection share the same security posture. For example, all `Credential` documents under a specific `identityId` are owned by that `identityId`. Singleton entities like `TrustScore` and `MedicalInfo` are handled as specific documents within subcollections (e.g., `/identities/{identityId}/trustScore` where 'trustScore' is the document ID), reinforcing their 1:1 relationship with the parent identity and simplifying access rules to a simple `get` check for the owner. The explicit inclusion of `createdAt` and `updatedAt` fields in all entities supports auditable invariants."
+  }
+}

@@ -1,0 +1,181 @@
+rules_version = '2';
+
+/**
+ * SOVEREIGN IDENTITY & CREDENTIAL WALLET SECURITY RULES
+ *
+ * CORE PHILOSOPHY:
+ * This ruleset implements a strict User-Ownership and Privacy-First model. The security 
+ * architecture is designed to protect highly sensitive personal data, verifiable 
+ * credentials, and medical information for individuals in potentially vulnerable 
+ * contexts (e.g., refugees, asylum seekers).
+ *
+ * DATA STRUCTURE:
+ * - User-Private Tree: All personal data is nested under `/identities/{identityId}`, 
+ *   where {identityId} is the user's Firebase Authentication UID.
+ * - Shared Relationships: Familial links are stored in a top-level `/familyRelationships` 
+ *   collection.
+ *
+ * KEY SECURITY DECISIONS:
+ * 1. Path-Based Authorization: By nesting documents under the user's UID, rules 
+ *    perform rapid, low-cost authorization checks without extra database lookups.
+ * 2. Denormalization for Shared Access: Family relationships denormalize the UIDs 
+ *    of both participants (primary and related) to allow secure access to shared 
+ *    records without complex cross-collection queries.
+ * 3. Prototyping Flexibility: While authorization is strictly enforced based on 
+ *    identity, the schema of the data itself is kept flexible to allow for 
+ *    rapid UI iteration and varying credential formats.
+ * 4. Audit Integrity: Access logs are restricted to the owner to maintain 
+ *    a private history of how their data has been interacted with.
+ *
+ * APPLICATION FLOW:
+ * This backend supports a secure onboarding flow where users sign in via 
+ * Password or Anonymous providers (as specified in the IR) before creating 
+ * their root Identity document.
+ */
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // --- GLOBAL HELPER FUNCTIONS ---
+
+    /** @description Checks if the request is from an authenticated user. */
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    /** @description Checks if the authenticated user matches the provided ID. */
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    /** @description Checks if the user is the owner and the document exists (for updates/deletes). */
+    function isExistingOwner(userId) {
+      return resource != null && isOwner(userId);
+    }
+
+    /** @description Checks if the user is one of the two participants in a relationship. */
+    function isParticipant(data) {
+      return isSignedIn() && (request.auth.uid == data.primaryIdentityId || request.auth.uid == data.relatedIdentityId);
+    }
+
+    // --- COLLECTION RULES ---
+
+    /**
+     * @description Root Identity document representing the user's self-sovereign digital ID.
+     * @path /identities/{identityId}
+     * @allow (create) User 'abc' creates document 'abc' when signed in as 'abc'.
+     * @deny (create) User 'abc' attempts to create document 'xyz'.
+     * @principle Self-creation and Path-based Ownership.
+     */
+    match /identities/{identityId} {
+      allow get, list: if isOwner(identityId);
+      allow create: if isOwner(identityId) && request.resource.data.id == identityId;
+      allow update, delete: if isExistingOwner(identityId);
+
+      /**
+       * @description User context profiles (e.g., 'refugee', 'migrant').
+       * @path /identities/{identityId}/profiles/{profileId}
+       * @allow (list) User 'abc' lists profiles under /identities/abc/profiles.
+       * @deny (list) User 'abc' lists profiles under /identities/def/profiles.
+       * @principle Hierarchical access control; subcollections inherit owner context.
+       */
+      match /profiles/{profileId} {
+        allow get, list: if isOwner(identityId);
+        allow create: if isOwner(identityId) && request.resource.data.identityId == identityId;
+        allow update, delete: if isExistingOwner(identityId);
+      }
+
+      /**
+       * @description Trusted contacts for emergency or recovery.
+       * @path /identities/{identityId}/trustedContacts/{contactId}
+       * @allow (get) User 'abc' views their own trusted contact.
+       * @deny (create) User 'abc' sets 'identityId' to 'def' in their own path.
+       * @principle Relational integrity enforced on creation.
+       */
+      match /trustedContacts/{contactId} {
+        allow get, list: if isOwner(identityId);
+        allow create: if isOwner(identityId) && request.resource.data.identityId == identityId;
+        allow update, delete: if isExistingOwner(identityId);
+      }
+
+      /**
+       * @description Verifiable credentials issued by organizations.
+       * @path /identities/{identityId}/credentials/{credentialId}
+       * @allow (update) User 'abc' updates the 'renewalAlertEnabled' flag on their own credential.
+       * @deny (delete) User 'def' deletes user 'abc's credential.
+       * @principle Protects digital assets via ownership.
+       */
+      match /credentials/{credentialId} {
+        allow get, list: if isOwner(identityId);
+        allow create: if isOwner(identityId) && request.resource.data.identityId == identityId;
+        allow update, delete: if isExistingOwner(identityId);
+      }
+
+      /**
+       * @description Physical document scans linked to the identity.
+       * @path /identities/{identityId}/documents/{documentId}
+       * @allow (create) User 'abc' uploads metadata for a passport scan.
+       * @deny (get) Anonymous user attempts to access the file URL.
+       * @principle Privacy of sensitive document metadata.
+       */
+      match /documents/{documentId} {
+        allow get, list: if isOwner(identityId);
+        allow create: if isOwner(identityId) && request.resource.data.identityId == identityId;
+        allow update, delete: if isExistingOwner(identityId);
+      }
+
+      /**
+       * @description Dynamic trust score singleton document.
+       * @path /identities/{identityId}/trustScore
+       * @allow (get) User 'abc' views their own trust score calculation.
+       * @deny (update) User 'abc' updates a trust score that doesn't exist yet.
+       * @principle Ownership of derived identity metrics.
+       */
+      match /trustScore {
+        allow get, list: if isOwner(identityId);
+        allow create: if isOwner(identityId) && request.resource.data.identityId == identityId;
+        allow update, delete: if isExistingOwner(identityId);
+      }
+
+      /**
+       * @description Critical medical info for emergency responders.
+       * @path /identities/{identityId}/medicalInfo
+       * @allow (get) User 'abc' retrieves their blood group info.
+       * @deny (create) User 'abc' creates medical info for identity 'def'.
+       * @principle Highly sensitive medical data restricted to owner.
+       */
+      match /medicalInfo {
+        allow get, list: if isOwner(identityId);
+        allow create: if isOwner(identityId) && request.resource.data.identityId == identityId;
+        allow update, delete: if isExistingOwner(identityId);
+      }
+
+      /**
+       * @description Audit logs of data access and actions.
+       * @path /identities/{identityId}/accessLogs/{logId}
+       * @allow (get) User 'abc' audits who viewed their 'RefugeeStatus' credential.
+       * @deny (update) User 'abc' attempts to modify an existing log entry (Immutable history).
+       * @principle Private audit trail.
+       */
+      match /accessLogs/{logId} {
+        allow get, list: if isOwner(identityId);
+        allow create: if isOwner(identityId) && request.resource.data.identityId == identityId;
+        allow update, delete: if false; // Logs are typically immutable for audit integrity.
+      }
+    }
+
+    /**
+     * @description Shared familial or guardian relationships.
+     * @path /familyRelationships/{relationshipId}
+     * @allow (get) User 'abc' (relatedIdentityId) views the link to User 'def' (primaryIdentityId).
+     * @deny (create) User 'ghi' creates a relationship between 'abc' and 'def'.
+     * @principle Authorization Independence through denormalization.
+     */
+    match /familyRelationships/{relationshipId} {
+      allow get: if isParticipant(resource.data);
+      allow list: if isSignedIn(); // Queries must filter by primaryIdentityId or relatedIdentityId.
+      allow create: if isSignedIn() && (request.resource.data.primaryIdentityId == request.auth.uid || request.resource.data.relatedIdentityId == request.auth.uid);
+      allow update, delete: if resource != null && isParticipant(resource.data);
+    }
+  }
+}

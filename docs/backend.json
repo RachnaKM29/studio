@@ -20,6 +20,21 @@
       },
       "required": ["id", "did", "publicKey", "familyName", "givenName", "dateOfBirth", "nationality", "createdAt", "updatedAt"]
     },
+    "RecoveryRequest": {
+      "title": "RecoveryRequest",
+      "type": "object",
+      "description": "A request initiated by a user who lost their device to regain access via guardians.",
+      "properties": {
+        "id": { "type": "string" },
+        "requesterId": { "type": "string" },
+        "requesterName": { "type": "string" },
+        "status": { "type": "string", "enum": ["Pending", "Approved", "Rejected", "Completed"] },
+        "guardianApprovals": { "type": "array", "items": { "type": "string" }, "description": "UIDs of guardians who have approved." },
+        "requiredApprovals": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "requesterId", "status", "guardianApprovals", "requiredApprovals", "createdAt"]
+    },
     "Expense": {
       "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "Expense",
@@ -79,14 +94,6 @@
       },
       "required": ["id", "identityId", "name", "relationship", "type", "isRecovery", "isEmergency"]
     },
-    "TrustScore": {
-      "title": "TrustScore",
-      "type": "object",
-      "properties": {
-        "id": { "type": "string" },
-        "currentScore": { "type": "number" }
-      }
-    },
     "PaymentMethod": {
       "title": "PaymentMethod",
       "type": "object",
@@ -123,6 +130,10 @@
     "/identities/{identityId}/paymentMethods/{methodId}": {
       "schema": "PaymentMethod",
       "description": "User's stored payment instruments."
+    },
+    "/recoveryRequests/{requestId}": {
+      "schema": "RecoveryRequest",
+      "description": "Requests for identity recovery. Visible to potential guardians."
     }
   }
 }

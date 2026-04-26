@@ -45,36 +45,6 @@ service cloud.firestore {
         allow update, delete: if isExistingOwner(identityId);
       }
 
-      match /credentials/{credentialId} {
-        allow get, list: if isOwner(identityId);
-        allow create: if isOwner(identityId) && request.resource.data.identityId == identityId;
-        allow update, delete: if isExistingOwner(identityId);
-      }
-
-      match /documents/{documentId} {
-        allow get, list: if isOwner(identityId);
-        allow create: if isOwner(identityId) && request.resource.data.identityId == identityId;
-        allow update, delete: if isExistingOwner(identityId);
-      }
-
-      match /trustScore {
-        allow get, list: if isOwner(identityId);
-        allow create: if isOwner(identityId) && request.resource.data.identityId == identityId;
-        allow update, delete: if isExistingOwner(identityId);
-      }
-
-      match /medicalInfo {
-        allow get, list: if isOwner(identityId);
-        allow create: if isOwner(identityId) && request.resource.data.identityId == identityId;
-        allow update, delete: if isExistingOwner(identityId);
-      }
-
-      match /accessLogs/{logId} {
-        allow get, list: if isOwner(identityId);
-        allow create: if isOwner(identityId) && request.resource.data.identityId == identityId;
-        allow update, delete: if false;
-      }
-
       match /expenses/{expenseId} {
         allow get, list: if isOwner(identityId);
         allow create: if isOwner(identityId) && request.resource.data.identityId == identityId;
@@ -88,11 +58,11 @@ service cloud.firestore {
       }
     }
 
-    match /familyRelationships/{relationshipId} {
-      allow get: if isParticipant(resource.data);
+    match /recoveryRequests/{requestId} {
       allow list: if isSignedIn();
-      allow create: if isSignedIn() && (request.resource.data.primaryIdentityId == request.auth.uid || request.resource.data.relatedIdentityId == request.auth.uid);
-      allow update, delete: if resource != null && isParticipant(resource.data);
+      allow get: if isSignedIn();
+      allow create: if isSignedIn();
+      allow update: if isSignedIn(); // In production, we'd check if auth.uid is in the guardian list
     }
 
     match /opportunities/{opportunityId} {

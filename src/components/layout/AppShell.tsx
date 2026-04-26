@@ -3,7 +3,7 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { 
   Wallet, 
   ShieldCheck, 
@@ -11,7 +11,7 @@ import {
   AlertTriangle, 
   TrendingUp, 
   Globe, 
-  Settings,
+  LogOut,
   Menu,
   X
 } from 'lucide-react';
@@ -23,6 +23,8 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { useAuth } from '@/firebase';
+import { signOut } from 'firebase/auth';
 
 const navigation = [
   { name: 'Wallet', href: '/', icon: Wallet },
@@ -34,8 +36,15 @@ const navigation = [
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const router = useRouter();
+  const auth = useAuth();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [lang, setLang] = useState('EN');
+
+  const handleSignOut = async () => {
+    await signOut(auth);
+    router.push('/login');
+  };
 
   return (
     <div className="min-h-screen flex flex-col bg-background">
@@ -82,6 +91,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               </DropdownMenuContent>
             </DropdownMenu>
             
+            <Button variant="ghost" size="icon" onClick={handleSignOut} title="Sign Out">
+              <LogOut className="w-4 h-4 text-muted-foreground" />
+            </Button>
+
             <Button
               variant="ghost"
               size="icon"
@@ -112,6 +125,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 {item.name}
               </Link>
             ))}
+            <Button variant="ghost" className="gap-2 text-xl font-headline text-destructive" onClick={handleSignOut}>
+              <LogOut className="w-6 h-6" />
+              Sign Out
+            </Button>
           </nav>
         </div>
       )}

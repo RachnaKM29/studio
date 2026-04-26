@@ -1,19 +1,38 @@
 
 "use client";
 
-import React from 'react';
+import React, { useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import { AppShell } from '@/components/layout/AppShell';
 import { DIDCard } from '@/components/identity/DIDCard';
 import { CredentialCard } from '@/components/identity/CredentialCard';
 import { Button } from '@/components/ui/button';
-import { Plus, WifiOff, Scan, ShieldAlert } from 'lucide-react';
+import { Plus, WifiOff, Scan, ShieldAlert, Loader2 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { PlaceHolderImages } from '@/app/lib/placeholder-images';
 import Link from 'next/link';
+import { useUser } from '@/firebase';
 
 export default function Dashboard() {
+  const { user, isUserLoading } = useUser();
+  const router = useRouter();
+  
   const ngoLogo1 = PlaceHolderImages.find(img => img.id === 'ngo-unhcr')?.imageUrl || '';
   const ngoLogo2 = PlaceHolderImages.find(img => img.id === 'ngo-redcross')?.imageUrl || '';
+
+  useEffect(() => {
+    if (!isUserLoading && !user) {
+      router.push('/login');
+    }
+  }, [user, isUserLoading, router]);
+
+  if (isUserLoading || !user) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-background">
+        <Loader2 className="w-8 h-8 animate-spin text-primary" />
+      </div>
+    );
+  }
 
   const credentials = [
     {

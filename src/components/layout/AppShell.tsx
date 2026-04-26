@@ -14,7 +14,9 @@ import {
   LogOut,
   Menu,
   X,
-  Users
+  Users,
+  ReceiptText,
+  Briefcase
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
@@ -32,10 +34,10 @@ import { BiometricLock } from '@/components/identity/BiometricLock';
 const navigation = [
   { name: 'Wallet', href: '/', icon: Wallet },
   { name: 'Credentials', href: '/credentials', icon: ShieldCheck },
-  { name: 'Share', href: '/share', icon: QrCode },
+  { name: 'Ledger', href: '/expenses', icon: ReceiptText },
+  { name: 'Work', href: '/opportunities', icon: Briefcase },
   { name: 'Trust', href: '/trust', icon: TrendingUp },
   { name: 'Guardians', href: '/guardians', icon: Users },
-  { name: 'Emergency', href: '/emergency', icon: AlertTriangle },
 ];
 
 export function AppShell({ children }: { children: React.ReactNode }) {
@@ -84,7 +86,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <span className="text-xl font-headline font-bold tracking-tight text-foreground">SovereignID</span>
             </div>
 
-            <nav className="hidden md:flex items-center space-x-6">
+            <nav className="hidden md:flex items-center space-x-4">
               {navigation.map((item) => (
                 <Link
                   key={item.name}
@@ -101,6 +103,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             </nav>
 
             <div className="flex items-center gap-2">
+              <Link href="/emergency" className="hidden sm:block">
+                <Button variant="ghost" size="sm" className="text-destructive hover:bg-destructive/10">
+                  <AlertTriangle className="w-4 h-4 mr-1" />
+                  Emergency
+                </Button>
+              </Link>
+
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <Button variant="ghost" size="sm" className="gap-2">
@@ -112,8 +121,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   <DropdownMenuItem onClick={() => setLang('EN')}>English</DropdownMenuItem>
                   <DropdownMenuItem onClick={() => setLang('AR')}>العربية (Arabic)</DropdownMenuItem>
                   <DropdownMenuItem onClick={() => setLang('FA')}>فارسی (Farsi)</DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => setLang('FR')}>Français</DropdownMenuItem>
-                  <DropdownMenuItem onClick={() => setLang('SO')}>Soomaali</DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
               
@@ -136,14 +143,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         {/* Mobile Menu */}
         {isMobileMenuOpen && (
           <div className="fixed inset-0 z-30 bg-background md:hidden pt-20">
-            <nav className="flex flex-col items-center space-y-8 p-6">
+            <nav className="flex flex-col items-center space-y-6 p-6">
               {navigation.map((item) => (
                 <Link
                   key={item.name}
                   href={item.href}
                   onClick={() => setIsMobileMenuOpen(false)}
                   className={cn(
-                    "flex flex-col items-center gap-2 text-2xl font-headline font-medium transition-colors",
+                    "flex flex-col items-center gap-2 text-xl font-headline font-medium transition-colors",
                     pathname === item.href ? "text-accent" : "text-foreground"
                   )}
                 >
@@ -151,7 +158,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   {item.name}
                 </Link>
               ))}
-              <Button variant="ghost" className="gap-2 text-xl font-headline text-destructive" onClick={handleSignOut}>
+              <Link href="/emergency" onClick={() => setIsMobileMenuOpen(false)}>
+                 <Button variant="destructive" className="w-full gap-2">
+                   <AlertTriangle className="w-5 h-5" />
+                   Emergency ID
+                 </Button>
+              </Link>
+              <Button variant="ghost" className="gap-2 text-lg font-headline text-destructive" onClick={handleSignOut}>
                 <LogOut className="w-6 h-6" />
                 Sign Out
               </Button>
@@ -171,12 +184,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               key={item.name}
               href={item.href}
               className={cn(
-                "flex flex-col items-center justify-center gap-1 min-w-[64px] transition-colors",
+                "flex flex-col items-center justify-center gap-1 min-w-[60px] transition-colors",
                 pathname === item.href ? "text-accent" : "text-muted-foreground"
               )}
             >
               <item.icon className="w-5 h-5" />
-              <span className="text-[10px] font-medium">{item.name}</span>
+              <span className="text-[9px] font-medium">{item.name}</span>
             </Link>
           ))}
         </nav>

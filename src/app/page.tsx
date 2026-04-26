@@ -1,13 +1,14 @@
 
 "use client";
 
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { AppShell } from '@/components/layout/AppShell';
 import { DIDCard } from '@/components/identity/DIDCard';
 import { CredentialCard } from '@/components/identity/CredentialCard';
+import { BiometricLock } from '@/components/identity/BiometricLock';
 import { Button } from '@/components/ui/button';
-import { Plus, WifiOff, Scan, ShieldAlert, Loader2 } from 'lucide-react';
+import { Plus, WifiOff, Scan, ShieldAlert, Loader2, Lock } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { PlaceHolderImages } from '@/app/lib/placeholder-images';
 import Link from 'next/link';
@@ -16,6 +17,7 @@ import { useUser } from '@/firebase';
 export default function Dashboard() {
   const { user, isUserLoading } = useUser();
   const router = useRouter();
+  const [isUnlocked, setIsUnlocked] = useState(false);
   
   const ngoLogo1 = PlaceHolderImages.find(img => img.id === 'ngo-unhcr')?.imageUrl || '';
   const ngoLogo2 = PlaceHolderImages.find(img => img.id === 'ngo-redcross')?.imageUrl || '';
@@ -61,7 +63,9 @@ export default function Dashboard() {
 
   return (
     <AppShell>
-      <div className="space-y-8">
+      <BiometricLock onUnlock={() => setIsUnlocked(true)} isUnlocked={isUnlocked} />
+      
+      <div className={cn("space-y-8 transition-all duration-500", !isUnlocked && "blur-md pointer-events-none opacity-50")}>
         {/* Offline Warning (Simulated) */}
         <div className="flex items-center justify-between bg-accent/10 border border-accent/20 rounded-xl p-3">
           <div className="flex items-center gap-3">
@@ -111,7 +115,22 @@ export default function Dashboard() {
             ))}
           </div>
         </section>
+
+        {/* Lock Status Footer */}
+        <div className="flex justify-center pt-4">
+          <Button 
+            variant="ghost" 
+            size="sm" 
+            onClick={() => setIsUnlocked(false)}
+            className="text-[10px] text-muted-foreground uppercase tracking-widest hover:text-primary gap-1.5"
+          >
+            <Lock className="w-3 h-3" />
+            Lock Wallet Now
+          </Button>
+        </div>
       </div>
     </AppShell>
   );
 }
+
+import { cn } from '@/lib/utils';

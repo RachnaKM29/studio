@@ -70,17 +70,14 @@
       "properties": {
         "id": { "type": "string" },
         "identityId": { "type": "string" },
-        "name": { "type": "string" }
-      }
-    },
-    "Credential": {
-      "title": "Credential",
-      "type": "object",
-      "properties": {
-        "id": { "type": "string" },
-        "identityId": { "type": "string" },
-        "credentialType": { "type": "string" }
-      }
+        "name": { "type": "string" },
+        "relationship": { "type": "string" },
+        "type": { "type": "string", "enum": ["Institutional", "Personal"] },
+        "isRecovery": { "type": "boolean" },
+        "isEmergency": { "type": "boolean" },
+        "avatar": { "type": "string" }
+      },
+      "required": ["id", "identityId", "name", "relationship", "type", "isRecovery", "isEmergency"]
     },
     "TrustScore": {
       "title": "TrustScore",
@@ -102,6 +99,10 @@
     "/opportunities/{opportunityId}": {
       "schema": "JobOpportunity",
       "description": "Public job listings for all users to view."
+    },
+    "/identities/{identityId}/trustedContacts/{contactId}": {
+      "schema": "TrustedContact",
+      "description": "User's trusted contacts for identity recovery."
     }
   }
 }

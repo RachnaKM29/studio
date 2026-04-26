@@ -2,6 +2,7 @@
 "use client";
 
 import React, { useState } from 'react';
+import Link from 'next/link';
 import { AppShell } from '@/components/layout/AppShell';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -20,7 +21,8 @@ import {
   Home,
   Bus,
   Activity,
-  MoreHorizontal
+  MoreHorizontal,
+  CreditCard
 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -58,10 +60,18 @@ export default function ExpensesPage() {
             </div>
             <p className="text-sm text-muted-foreground">Manage your finances and track aid distributions.</p>
           </div>
-          <Button onClick={() => setIsAdding(!isAdding)} size="sm" className="gap-2 rounded-xl">
-            <Plus className="w-4 h-4" />
-            Add Entry
-          </Button>
+          <div className="flex gap-2">
+            <Link href="/payments">
+              <Button variant="outline" size="sm" className="gap-2 rounded-xl border-primary/20 hover:bg-primary/5">
+                <CreditCard className="w-4 h-4" />
+                Methods
+              </Button>
+            </Link>
+            <Button onClick={() => setIsAdding(!isAdding)} size="sm" className="gap-2 rounded-xl">
+              <Plus className="w-4 h-4" />
+              Add Entry
+            </Button>
+          </div>
         </header>
 
         {/* Summary Cards */}

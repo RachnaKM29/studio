@@ -18,7 +18,8 @@ import {
   ReceiptText,
   Briefcase,
   UserCircle,
-  User
+  User,
+  CreditCard
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
@@ -38,9 +39,9 @@ const navigation = [
   { name: 'Wallet', href: '/', icon: Wallet },
   { name: 'Credentials', href: '/credentials', icon: ShieldCheck },
   { name: 'Ledger', href: '/expenses', icon: ReceiptText },
+  { name: 'Payments', href: '/payments', icon: CreditCard },
   { name: 'Work', href: '/opportunities', icon: Briefcase },
   { name: 'Trust', href: '/trust', icon: TrendingUp },
-  { name: 'Profile', href: '/profile', icon: UserCircle },
 ];
 
 export function AppShell({ children }: { children: React.ReactNode }) {
@@ -139,6 +140,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   </DropdownMenuItem>
                   <DropdownMenuItem className="cursor-pointer" onClick={() => router.push('/guardians')}>
                     <Users className="w-4 h-4 mr-2" /> Guardians
+                  </DropdownMenuItem>
+                  <DropdownMenuItem className="cursor-pointer" onClick={() => router.push('/payments')}>
+                    <CreditCard className="w-4 h-4 mr-2" /> Payments
                   </DropdownMenuItem>
                   <DropdownMenuSeparator />
                   <DropdownMenuItem className="text-destructive focus:text-destructive cursor-pointer" onClick={handleSignOut}>

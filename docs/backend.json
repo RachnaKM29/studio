@@ -86,6 +86,22 @@
         "id": { "type": "string" },
         "currentScore": { "type": "number" }
       }
+    },
+    "PaymentMethod": {
+      "title": "PaymentMethod",
+      "type": "object",
+      "description": "A payment instrument linked to the identity.",
+      "properties": {
+        "id": { "type": "string" },
+        "identityId": { "type": "string" },
+        "type": { "type": "string", "enum": ["Mobile Money", "Aid Voucher", "Card", "Crypto Wallet"] },
+        "provider": { "type": "string" },
+        "label": { "type": "string" },
+        "lastFour": { "type": "string" },
+        "isDefault": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "identityId", "type", "provider", "label", "isDefault", "createdAt"]
     }
   },
   "auth": {
@@ -103,6 +119,10 @@
     "/identities/{identityId}/trustedContacts/{contactId}": {
       "schema": "TrustedContact",
       "description": "User's trusted contacts for identity recovery."
+    },
+    "/identities/{identityId}/paymentMethods/{methodId}": {
+      "schema": "PaymentMethod",
+      "description": "User's stored payment instruments."
     }
   }
 }

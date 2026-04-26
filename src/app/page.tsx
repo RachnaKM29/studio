@@ -1,40 +1,22 @@
 
 "use client";
 
-import React, { useEffect, useState } from 'react';
-import { useRouter } from 'next/navigation';
+import React from 'react';
 import { AppShell } from '@/components/layout/AppShell';
 import { DIDCard } from '@/components/identity/DIDCard';
 import { CredentialCard } from '@/components/identity/CredentialCard';
-import { BiometricLock } from '@/components/identity/BiometricLock';
 import { Button } from '@/components/ui/button';
-import { Plus, WifiOff, Scan, ShieldAlert, Loader2, Lock } from 'lucide-react';
+import { Plus, WifiOff, Scan, ShieldAlert, Lock } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { PlaceHolderImages } from '@/app/lib/placeholder-images';
 import Link from 'next/link';
-import { useUser } from '@/firebase';
+import { useBiometric } from '@/context/biometric-context';
 
 export default function Dashboard() {
-  const { user, isUserLoading } = useUser();
-  const router = useRouter();
-  const [isUnlocked, setIsUnlocked] = useState(false);
+  const { lock } = useBiometric();
   
   const ngoLogo1 = PlaceHolderImages.find(img => img.id === 'ngo-unhcr')?.imageUrl || '';
   const ngoLogo2 = PlaceHolderImages.find(img => img.id === 'ngo-redcross')?.imageUrl || '';
-
-  useEffect(() => {
-    if (!isUserLoading && !user) {
-      router.push('/login');
-    }
-  }, [user, isUserLoading, router]);
-
-  if (isUserLoading || !user) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-background">
-        <Loader2 className="w-8 h-8 animate-spin text-primary" />
-      </div>
-    );
-  }
 
   const credentials = [
     {
@@ -63,9 +45,7 @@ export default function Dashboard() {
 
   return (
     <AppShell>
-      <BiometricLock onUnlock={() => setIsUnlocked(true)} isUnlocked={isUnlocked} />
-      
-      <div className={cn("space-y-8 transition-all duration-500", !isUnlocked && "blur-md pointer-events-none opacity-50")}>
+      <div className="space-y-8">
         {/* Offline Warning (Simulated) */}
         <div className="flex items-center justify-between bg-accent/10 border border-accent/20 rounded-xl p-3">
           <div className="flex items-center gap-3">
@@ -121,7 +101,7 @@ export default function Dashboard() {
           <Button 
             variant="ghost" 
             size="sm" 
-            onClick={() => setIsUnlocked(false)}
+            onClick={lock}
             className="text-[10px] text-muted-foreground uppercase tracking-widest hover:text-primary gap-1.5"
           >
             <Lock className="w-3 h-3" />
@@ -132,5 +112,3 @@ export default function Dashboard() {
     </AppShell>
   );
 }
-
-import { cn } from '@/lib/utils';

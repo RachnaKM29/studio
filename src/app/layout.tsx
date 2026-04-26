@@ -3,6 +3,7 @@ import type {Metadata} from 'next';
 import './globals.css';
 import { FirebaseClientProvider } from '@/firebase/client-provider';
 import { Toaster } from '@/components/ui/toaster';
+import { BiometricProvider } from '@/context/biometric-context';
 
 export const metadata: Metadata = {
   title: 'SovereignID | Decentralized Identity',
@@ -23,8 +24,10 @@ export default function RootLayout({
       </head>
       <body className="font-body antialiased bg-background text-foreground">
         <FirebaseClientProvider>
-          {children}
-          <Toaster />
+          <BiometricProvider>
+            {children}
+            <Toaster />
+          </BiometricProvider>
         </FirebaseClientProvider>
       </body>
     </html>
